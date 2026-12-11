@@ -83,7 +83,7 @@ export async function gerarFrente(d: DadosRg): Promise<Buffer> {
     ${texto(d.registro, 740, 596, 440, 44)}
     ${texto(d.desde, 1280, 596, 440, 44)}
     ${texto(d.data, 740, 768, 440, 44)}
-    ${texto('FLAMENGUISTA RAIZ', 1280, 768, 440, 38)}
+    ${texto('BENFIQUISTA DE GEMA', 1280, 768, 440, 38)}
     ${texto('ITEM COMEMORATIVO, SEM VALIDADE DOCUMENTAL', 1009, 900, 1000, 24, DOURADO)}
   </svg>`
   const camadas: sharp.OverlayOptions[] = []
@@ -105,7 +105,7 @@ export async function gerarVerso(d: DadosRg): Promise<Buffer> {
   const lema = linhas.map((t, i) => texto(t, 790, (i === 0 ? 370 : 438) - 28, 1240, tamanhoLema)).join('')
   const svg = `<svg width="${l}" height="${a}" xmlns="http://www.w3.org/2000/svg">
     ${lema}
-    ${texto('MARACANÃ', 318, 610, 420, 40)}
+    ${texto('ESTÁDIO DA LUZ', 318, 610, 420, 40)}
     ${texto(d.registro, 1264, 610, 420, 40)}
   </svg>`
   return sharp(path.join(PASTA, 'rg', 'verso.webp'))

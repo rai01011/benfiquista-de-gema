@@ -1,11 +1,10 @@
 'use client'
 
 // Carregamento entre a escolha do modelo e a oferta final.
-// Com o sorteio liberado (lib/config.ts): 10 s com o banner do Natal Rubro-Negro inteiro.
+// Com o sorteio liberado (lib/config.ts): 10 s com o banner do Natal inteiro.
 // Sem o sorteio liberado: 3 s só com o selo (o banner divulga o sorteio, então só
 // aparece quando ele tiver autorização e regulamento).
 import { useEffect, useRef, useState } from 'react'
-import SeloDna from './SeloDna'
 
 type Props = { comSorteio: boolean; reduzido: boolean; onFim: () => void }
 
@@ -75,7 +74,7 @@ export default function CarregandoNatal({ comSorteio, reduzido, onFim }: Props) 
             height={1402}
           />
         ) : (
-          <div className="natal-selo"><SeloDna tamanho={150} /></div>
+          <div className="natal-selo"><img src="/images/benfiquista-de-gema.webp" alt="Benfiquista de Gema" width={180} height={180} style={{ width: 180, height: 180, objectFit: "contain" }} /></div>
         )}
 
         <div className="natal-progresso">

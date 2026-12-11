@@ -35,7 +35,7 @@ export default function SeloDna({ tamanho = 140, className }: Props) {
         <textPath href="#selo-arco-cima" startOffset="50%" textAnchor="middle">ADN ENCARNADO</textPath>
       </text>
       <text style={{ ...fonte, letterSpacing: '2px' }} fontSize="11.5" fill="#f4dc8c">
-        <textPath href="#selo-arco-baixo" startOffset="50%" textAnchor="middle" dominantBaseline="hanging">FLAMENGUISTA RAIZ</textPath>
+        <textPath href="#selo-arco-baixo" startOffset="50%" textAnchor="middle" dominantBaseline="hanging">BENFIQUISTA DE GEMA</textPath>
       </text>
 
       <circle cx="100" cy="100" r="56" fill="#140306" stroke="url(#selo-ouro)" strokeWidth="4" />

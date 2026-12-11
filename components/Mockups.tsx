@@ -120,7 +120,7 @@ export default function Mockups({ imagem, nome, modelo }: Props) {
           <span className="mk-tag">Simulação</span>
           <div className="mk-celular">
             <div className="mk-story">
-              <p className="mk-story-topo">SOU FLAMENGUISTA RAIZ ❤️🦅</p>
+              <p className="mk-story-topo">SOU BENFIQUISTA DE GEMA ❤️🦅</p>
               <div className="mk-story-cert">{img('Simulação do certificado partilhado na story do telemóvel')}</div>
               <p className="mk-story-nome">{primeiroNome(nome)} tem ADN Encarnado</p>
             </div>
