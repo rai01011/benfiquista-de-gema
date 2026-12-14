@@ -35,7 +35,7 @@ export const CONFIG = {
   emailRemetente: process.env.EMAIL_REMETENTE || 'ADN Encarnado <certificado@autovitrine.online>',
   emailSuporte: process.env.EMAIL_SUPORTE || 'dnaencarnadosup@gmail.com', // ← confirme / crie este e-mail de suporte
   // WhatsApp do suporte (só números, com código do país). Aparece na área do cliente.
-  whatsappSuporte: '558499756318',
+  whatsappSuporte: '' as string,
 
   // Endereço do site (sem barra no final). Usado nos links do e-mail.
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',

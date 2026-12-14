@@ -182,7 +182,7 @@ export default function MeuCertificado() {
         </div>
       )}
 
-      <div style={{ marginTop: 26, textAlign: 'center' }}>
+      <div hidden={!CONFIG.whatsappSuporte} style={{ marginTop: 26, textAlign: 'center' }}>
         <p className="texto" style={{ fontSize: 14, marginBottom: 10 }}>
           {liberado ? 'Já pagaste e não consegues entrar? Fala connosco agora:' : 'Precisas de ajuda? Fala connosco:'}
         </p>
@@ -238,7 +238,7 @@ export default function MeuCertificado() {
 
               {quadro.suporte ? (
                 <>
-                  <a href={linkZap} target="_blank" rel="noreferrer" style={{ ...estiloZap, marginTop: 16, maxWidth: 'none' }}>
+                  <a href={linkZap} hidden={!CONFIG.whatsappSuporte} target="_blank" rel="noreferrer" style={{ ...estiloZap, marginTop: 16, maxWidth: 'none' }}>
                     <IconeZap />
                     FALAR COM O APOIO
                   </a>
@@ -266,7 +266,7 @@ export default function MeuCertificado() {
 }
 
 const estiloZap: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+  display: CONFIG.whatsappSuporte ? 'inline-flex' : 'none', alignItems: 'center', justifyContent: 'center', gap: 10,
   background: '#25D366', color: '#fff', fontWeight: 800, fontSize: 16, letterSpacing: 0.3,
   padding: '14px 22px', borderRadius: 999, textDecoration: 'none', boxShadow: '0 6px 18px rgba(37,211,102,.35)',
   width: '100%', maxWidth: 360, boxSizing: 'border-box',
