@@ -101,3 +101,29 @@ export async function lerLista(chave: string, quantos: number): Promise<unknown[
     try { return JSON.parse(s) } catch { return s }
   })
 }
+
+// ── Hash (contadores do funil: 1 comando por evento) ──
+export async function somarNoHash(chave: string, campo: string, valor = 1): Promise<void> {
+  if (redis) { await redis.hincrby(chave, campo, valor); return }
+  const h = (mem.kv.get(chave) as Record<string, number>) || {}
+  h[campo] = (h[campo] || 0) + valor
+  mem.kv.set(chave, h)
+}
+
+export async function expirar(chave: string, segundos: number): Promise<void> {
+  if (redis) await redis.expire(chave, segundos)
+}
+
+export async function lerHash(chave: string): Promise<Record<string, number>> {
+  if (redis) {
+    const h = (await redis.hgetall<Record<string, unknown>>(chave)) || {}
+    return Object.fromEntries(Object.entries(h).map(([k, v]) => [k, Number(v) || 0]))
+  }
+  return { ...((mem.kv.get(chave) as Record<string, number>) || {}) }
+}
+
+export async function lerVarios(chaves: string[]): Promise<number[]> {
+  if (!chaves.length) return []
+  if (redis) return ((await redis.mget<unknown[]>(...chaves)) || []).map((v) => Number(v) || 0)
+  return chaves.map((c) => Number(mem.kv.get(c)) || 0)
+}

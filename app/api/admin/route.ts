@@ -9,6 +9,7 @@ import { CONFIG } from '@/lib/config'
 import { ANO_FUNDACAO, LEMAS_RG } from '@/lib/rgDados'
 import { dataHojeBrasil } from '@/lib/certificado'
 import { lerDiagnostico } from '@/lib/diagnostico'
+import { resumo as resumoFunil } from '@/lib/metricas'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -82,6 +83,11 @@ export async function POST(req: NextRequest) {
       if (!e || e.status === 'revogado') return resposta({ erro: 'Certificado não encontrado ou cancelado.' }, 404)
       const ok = await enviarEmailEntrega(e)
       return resposta(ok ? { ok: true } : { erro: 'O e-mail não saiu (confira o RESEND_API_KEY).' }, ok ? 200 : 500)
+    }
+
+    if (acao === 'funil') {
+      const dias = Math.min(90, Math.max(1, Number(c.dias) || 7))
+      return resposta(await resumoFunil(dias))
     }
 
     if (acao === 'diagnostico') {

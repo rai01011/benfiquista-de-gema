@@ -139,6 +139,8 @@ export default function Admin() {
 
         <Checkout link={extras.checkout} preco={extras.preco} oferta={oferta} />
 
+        <Funil chamar={chamar} />
+
         <Gerador senha={senha} oferta={oferta} modelos={modelos} lemas={extras.lemas} anoFundacao={extras.anoFundacao} hoje={extras.hoje} />
 
         <div style={S.card}>
@@ -559,6 +561,74 @@ const RESULTADO: Record<string, { texto: string; cor: string }> = {
   muitas_tentativas: { texto: 'Bloqueado (muitas tentativas)', cor: '#dc2626' },
   email_invalido: { texto: 'E-mail incompleto', cor: '#d97706' },
   digitos_invalidos: { texto: 'Números incompletos', cor: '#d97706' },
+}
+
+const NOMES_ETAPA: Record<string, string> = {
+  visita: 'Entrou na página',
+  quiz_iniciado: 'Começou o quiz',
+  pergunta_1: 'Respondeu a 1ª pergunta',
+  pergunta_2: 'Respondeu a 2ª pergunta',
+  pergunta_3: 'Respondeu a 3ª pergunta',
+  resultado_visto: 'Viu o resultado',
+  nome_validado: 'Digitou o nome',
+  modelo_escolhido: 'Escolheu o modelo',
+  oferta_vista: 'Viu a oferta',
+  clique_cta: 'Clicou em comprar',
+  checkout_iniciado: 'Iniciou o pagamento',
+  compra_confirmada: 'Pagou',
+}
+
+function Funil({ chamar }: { chamar: (acao: string, dados?: Record<string, unknown>) => Promise<{ periodo?: string; etapas?: string[]; porEtapa?: Record<string, Record<string, number>> }> }) {
+  const [dias, setDias] = useState(1)
+  const [dados, setDados] = useState<{ periodo?: string; etapas?: string[]; porEtapa?: Record<string, Record<string, number>> } | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+  async function carregar(d = dias) {
+    setOcupado(true)
+    try { setDados(await chamar('funil', { dias: d })) } finally { setOcupado(false) }
+  }
+  const variantes = Object.keys(dados?.porEtapa || {})
+  return (
+    <div style={S.card}>
+      <h2 style={S.sub}>Funil do quiz</h2>
+      <div style={S.linha}>
+        {[[1, 'Hoje'], [2, 'Ontem e hoje'], [7, '7 dias'], [30, '30 dias']].map(([d, t]) => (
+          <button key={d} style={{ ...S.botaoLeve, ...(dias === d && dados ? { background: '#18181b', color: '#fff' } : {}) }} disabled={ocupado}
+            onClick={() => { setDias(d as number); carregar(d as number) }}>{t}</button>
+        ))}
+      </div>
+      {ocupado && <p style={S.pequeno}>Carregando...</p>}
+      {dados && !variantes.length && <p style={S.pequeno}>Nenhum dado nesse período.</p>}
+      {dados && variantes.map((v) => {
+        const c = dados.porEtapa![v]
+        const etapas = dados.etapas || []
+        const topo = c.visita || 1
+        return (
+          <div key={v} style={{ marginTop: 12 }}>
+            {variantes.length > 1 && <p style={{ ...S.pequeno, fontWeight: 700 }}>Versão {v === 'padrao' ? 'padrão' : v}</p>}
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <thead><tr style={{ textAlign: 'left', color: '#71717a' }}><th style={{ padding: '4px 0' }}>Etapa</th><th>Pessoas</th><th>Do total</th><th>Perdeu da anterior</th></tr></thead>
+              <tbody>
+                {etapas.map((e, i) => {
+                  const n = c[e] || 0
+                  const antes = i ? c[etapas[i - 1]] || 0 : 0
+                  const perda = i && antes ? ((antes - n) / antes) * 100 : null
+                  return (
+                    <tr key={e} style={{ borderTop: '1px solid #f4f4f5' }}>
+                      <td style={{ padding: '5px 0' }}>{NOMES_ETAPA[e] || e}</td>
+                      <td>{n.toLocaleString('pt-BR')}</td>
+                      <td>{((n / topo) * 100).toFixed(1)}%</td>
+                      <td style={{ color: perda !== null && perda >= 40 ? '#b91c1c' : undefined, fontWeight: perda !== null && perda >= 40 ? 700 : undefined }}>{perda === null ? '' : `${perda.toFixed(1)}%`}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
+      })}
+      {dados?.periodo && <p style={{ ...S.pequeno, marginTop: 8 }}>Período: {dados.periodo}. Em vermelho, as etapas onde 40% ou mais desistiram.</p>}
+    </div>
+  )
 }
 
 function Diagnostico({ chamar }: { chamar: (acao: string, dados?: Record<string, unknown>) => Promise<{ tentativas?: Tent[]; erros?: ErroC[] }> }) {
