@@ -29,11 +29,20 @@ export {
 } from './formatos'
 import { nomeNoCertificado } from './formatos'
 
+// Troca letras que a fonte não tem (ex.: Ė, Ł) pela letra sem acento, pra não sair quadradinho.
+function soGlifosDaFonte(f: opentype.Font, t: string): string {
+  return Array.from(String(t || '').normalize('NFC')).map(ch => {
+    if (ch === ' ' || f.charToGlyphIndex(ch) > 0) return ch
+    const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    return Array.from(base).every(c => f.charToGlyphIndex(c) > 0) ? base : ''
+  }).join('')
+}
+
 // ── Desenho ──────────────────────────────────────────────────
 function textoSvg(textoOriginal: string, campoOriginal: Campo, cor: string, escala: number): string {
-  const pedacos = pedacosDoCampo(textoOriginal, campoOriginal)
-  if (!pedacos.length) return ''
   const f = carregarFonte()
+  const pedacos = pedacosDoCampo(soGlifosDaFonte(f, textoOriginal), campoOriginal)
+  if (!pedacos.length) return ''
   // diminui a fonte até caber na largura do campo (o mesmo tamanho em todos os pedaços)
   let tamanho = campoOriginal.tamanho
   while (tamanho > 12 && pedacos.some(({ texto, campo }) => f.getAdvanceWidth(texto, tamanho) > campo.largura)) tamanho -= 1

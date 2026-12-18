@@ -25,9 +25,19 @@ function carregarFonte() {
 }
 
 // texto centralizado em (cx, cy), diminui até caber na largura
+// Troca letras que a fonte não tem (ex.: Ė, Ł) pela letra sem acento, pra não sair quadradinho.
+function soGlifosDaFonte(f: opentype.Font, t: string): string {
+  return Array.from(String(t || '').normalize('NFC')).map(ch => {
+    if (ch === ' ' || f.charToGlyphIndex(ch) > 0) return ch
+    const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    return Array.from(base).every(c => f.charToGlyphIndex(c) > 0) ? base : ''
+  }).join('')
+}
+
 function texto(t: string, cx: number, cy: number, largura: number, tamanho: number, cor = TEXTO): string {
-  if (!t) return ''
   const f = carregarFonte()
+  t = soGlifosDaFonte(f, t)
+  if (!t) return ''
   let tam = tamanho
   while (tam > 14 && f.getAdvanceWidth(t, tam) > largura) tam -= 1
   const w = f.getAdvanceWidth(t, tam)
